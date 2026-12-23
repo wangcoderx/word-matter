@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="WORD/MATTER — 让每一个英语单词成为有重量、有生命的记忆。"
+    />
+    <meta name="theme-color" content="#111715" />
+    <title>WORD/MATTER · 字词物理实验室</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!--
+      设计假设（已由用户确认方向）：
+      - 核心用户在桌面端进行 5–10 分钟的专注拼写练习。
+      - 这是一个可玩的高保真产品原型；演示词库为真实英文词汇，但不接入账号或后端。
+      - 单词输入是绝对主角，界面只保留释义、例句、发音、当轮进度与记忆星球。
+      - 正确/错误反馈必须解释学习结果，因此动效会回应拼写差异和词义，而非播放通用庆祝动画。
+      - 使用带温度的暗色实验室底色、纸感衬线标题、功能型无衬线正文，以及薄荷绿/朱砂红两种状态色。
+    -->
+
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="WORD/MATTER 首页">
+          <span class="wordmark-glyph" aria-hidden="true"><i>W</i><b>M</b></span>
+          <span class="wordmark-copy">
+            <strong>WORD/MATTER</strong>
+            <small>字词物理实验室</small>
+          </span>
+        </a>
+
+        <div class="session-meter" aria-label="本轮学习进度">
+          <span class="session-meter-label">今日实验</span>
+          <div class="session-meter-track" aria-hidden="true">
+            <i id="progress-fill"></i>
+          </div>
+          <span id="progress-copy" class="session-meter-count">01 / 06</span>
+        </div>
+
+        <div class="top-actions">
+          <div class="streak-readout" title="连续正确">
+            <span class="streak-spark" aria-hidden="true"></span>
+            <span><b id="streak-count">0</b> 连续稳定</span>
+          </div>
+          <button id="sound-toggle" class="icon-button" type="button" aria-label="关闭声音" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 9.2h3.4L13 5.5v13l-4.6-3.7H5z"></path>
+              <path class="sound-wave" d="M16 8.4c1 .9 1.5 2.1 1.5 3.6S17 14.7 16 15.6M18.8 5.7c1.8 1.7 2.7 3.8 2.7 6.3s-.9 4.7-2.7 6.3"></path>
+            </svg>
+          </button>
+          <button id="restart-button" class="text-button" type="button">重置本轮</button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="lab-panel" aria-labelledby="prompt-title">
+          <div class="lab-heading-row">
+            <div class="specimen-index">
+              <span>SPECIMEN</span>
+              <strong id="specimen-number">01</strong>
+            </div>
+            <div class="difficulty-tag">
+              <span class="difficulty-dot"></span>
+              <span id="difficulty-copy">正在校准</span>
+            </div>
+          </div>
+
+          <div class="prompt-block">
+            <div class="prompt-kicker">
+              <span id="part-of-speech">ADJECTIVE</span>
+              <button id="speak-button" class="listen-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 9.2h3.4L13 5.5v13l-4.6-3.7H5z"></path>
+                  <path d="M16.2 8.2c1.1 1 1.7 2.2 1.7 3.8s-.6 2.8-1.7 3.8"></path>
+                </svg>
+                <span>听发音</span>
+              </button>
+            </div>
+            <h1 id="prompt-title">脆弱的，易碎的</h1>
+            <p id="prompt-example" class="prompt-example">
+              Handle the glass with care — it is <mark>______</mark>.
+            </p>
+          </div>
+
+          <div
+            id="experiment-stage"
+            class="experiment-stage"
+            data-state="typing"
+            data-effect="glass"
+            tabindex="0"
+            role="group"
+            aria-label="单词输入实验台"
+          >
+            <canvas id="matter-canvas" aria-hidden="true"></canvas>
+            <div class="stage-grid" aria-hidden="true"></div>
+            <div class="stage-vignette" aria-hidden="true"></div>
+
+            <div class="semantic-object" aria-hidden="true">
+              <div class="object-glass">
+                <i class="crack crack-a"></i>
+                <i class="crack crack-b"></i>
+                <i class="crack crack-c"></i>
+                <span>01</span>
+              </div>
+              <div class="object-volcano">
+                <i class="volcano-cone"></i>
+                <i class="lava-core"></i>
+                <i class="ember ember-a"></i>
+                <i class="ember ember-b"></i>
+                <i class="ember ember-c"></i>
+              </div>
+              <div class="object-whisper">
+                <i></i><i></i><i></i><i></i>
+              </div>
+              <div class="object-bounce">
+                <i class="bounce-ball"></i>
+                <i class="bounce-shadow"></i>
+                <i class="bounce-ring"></i>
+              </div>
+              <div class="object-gravity">
+                <i class="gravity-core"></i>
+                <i class="gravity-orbit orbit-a"></i>
+                <i class="gravity-orbit orbit-b"></i>
+              </div>
+              <div class="object-bloom">
+                <i class="stem stem-a"><b></b></i>
+                <i class="stem stem-b"><b></b></i>
+                <i class="stem stem-c"><b></b></i>
+              </div>
+            </div>
+
+            <div class="stage-content">
+              <div class="input-instruction">
+                <span id="input-eyebrow">键入英文单词</span>
+                <span id="phonetic-hint" class="phonetic-hint">7 LETTERS</span>
+              </div>
+
+              <div id="letter-track" class="letter-track" aria-hidden="true"></div>
+
+              <div id="nearmiss-rail" class="nearmiss-rail" aria-hidden="true">
+                <span class="nearmiss-label">形近引力场</span>
+                <div id="nearmiss-list" class="nearmiss-list"></div>
+              </div>
+
+              <div id="feedback-rail" class="feedback-rail" aria-live="polite">
+                <div class="feedback-signal" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div>
+                  <strong id="feedback-title">轨道稳定</strong>
+                  <p id="feedback-copy">继续输入，让字母落入它们的位置。</p>
+                </div>
+              </div>
+
+              <div id="success-card" class="success-card" aria-live="polite">
+                <div class="success-word-row">
+                  <div>
+                    <span id="success-kicker">物质化完成</span>
+                    <strong id="success-word">fragile</strong>
+                  </div>
+                  <button id="success-speak-button" class="success-listen" type="button" aria-label="再次播放发音">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M5 9.2h3.4L13 5.5v13l-4.6-3.7H5z"></path>
+                      <path d="M16.2 8.2c1.1 1 1.7 2.2 1.7 3.8s-.6 2.8-1.7 3.8"></path>
+                    </svg>
+                  </button>
+                </div>
+                <p id="success-note">裂纹已经愈合。现在，这个词拥有了重量。</p>
+                <p id="contrast-note" class="contrast-note"></p>
+                <p id="kintsugi-note" class="kintsugi-note" hidden></p>
+                <button id="next-button" class="next-button" type="button">
+                  <span>下一个词</span><i aria-hidden="true">↗</i>
+                </button>
+              </div>
+            </div>
+
+            <input
+              id="word-input"
+              class="native-input"
+              type="text"
+              inputmode="latin"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-label="输入英文单词"
+              maxlength="18"
+            />
+
+            <div class="stage-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <div class="input-toolbar">
+            <div class="keyboard-hints" aria-hidden="true">
+              <span><kbd>A–Z</kbd> 输入</span>
+              <span><kbd>DEL</kbd> 撤回</span>
+              <span><kbd>ENTER</kbd> 验证</span>
+            </div>
+            <button id="check-button" class="check-button" type="button" disabled>
+              <span>验证拼写</span>
+              <span class="check-key">ENTER</span>
+            </button>
+          </div>
+        </section>
+
+        <aside class="planet-panel" aria-labelledby="planet-title">
+          <div class="planet-header">
+            <div>
+              <span class="panel-kicker">MEMORY PLANET</span>
+              <h2 id="planet-title">你的记忆正在成形</h2>
+            </div>
+            <span id="learned-count" class="learned-count">0</span>
+          </div>
+
+          <div class="planet-stage">
+            <canvas id="planet-canvas" aria-hidden="true"></canvas>
+            <div class="planet-crosshair" aria-hidden="true"><i></i><i></i></div>
+            <div id="planet-empty" class="planet-empty">
+              <strong>第一颗种子还在等待</strong>
+              <span>答对一个词，它就会在这里着陆。</span>
+            </div>
+          </div>
+
+          <div class="planet-readout">
+            <div>
+              <span>世界稳定度</span>
+              <strong id="stability-copy">0%</strong>
+            </div>
+            <div class="stability-track" aria-hidden="true"><i id="stability-fill"></i></div>
+            <small id="memory-status" class="memory-status">记忆尚未沉积</small>
+          </div>
+
+          <div class="debris-section">
+            <div class="debris-heading">
+              <span>残骸带</span>
+              <small id="debris-count">0 个词</small>
+            </div>
+            <div id="debris-list" class="debris-list">
+              <p class="debris-placeholder">拼错的词会坠落在这里，三个词之后自动回收。</p>
+            </div>
+          </div>
+
+          <div class="lexicon-section">
+            <div class="lexicon-heading">
+              <span>已唤醒的词</span>
+              <small id="lexicon-subtitle">本轮实验</small>
+            </div>
+            <div id="lexicon-list" class="lexicon-list">
+              <p class="lexicon-placeholder">这里会保留你亲手唤醒的每一个词。</p>
+            </div>
+          </div>
+
+          <p class="planet-footnote">单词不是被收藏，而是被你赋予了一个位置。</p>
+        </aside>
+      </main>
+
+      <section id="completion-screen" class="completion-screen" aria-hidden="true">
+        <canvas id="completion-canvas" aria-hidden="true"></canvas>
+        <div class="completion-content">
+          <span class="completion-kicker">SESSION COMPLETE</span>
+          <h2>你的世界<br />亮起来了。</h2>
+          <p id="completion-summary">6 个单词已经拥有了重量。明天回来，它们仍会记得你。</p>
+          <div id="completion-words" class="completion-words"></div>
+          <button id="again-button" class="again-button" type="button">再进行一轮</button>
+        </div>
+      </section>
+
+      <div id="screen-flash" class="screen-flash" aria-hidden="true"></div>
+      <div id="sr-status" class="sr-only" aria-live="assertive"></div>
+    </div>
+
+    <script src="./data.js"></script>
+    <script src="./particles.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
